@@ -1,5 +1,3 @@
-using OpenFTTH.Events.Core.Infos;
-using OpenFTTH.Events.RouteNetwork.Infos;
 using System;
 
 namespace OpenFTTH.GDBIntegrator.GeoDatabase.Postgres.QueryModels
@@ -12,6 +10,8 @@ namespace OpenFTTH.GDBIntegrator.GeoDatabase.Postgres.QueryModels
         public string Username { get; set; }
         public string ApplicationName { get; set; }
         public string ApplicationInfo { get; set; }
+        public bool MarkedToBedeleted { get; set; }
+        public bool DeleteMe { get; set; }
 
         public string LifeCycleDeploymentState { get; set; }
         public DateTime? LifeCycleInstallationDate { get; set; }
@@ -19,7 +19,7 @@ namespace OpenFTTH.GDBIntegrator.GeoDatabase.Postgres.QueryModels
 
         public string MappingMethod { get; set; }
         public string MappingVerticalAccuracy { get; set; }
-        public string MappingHoritzontalAccuracy { get; set; }
+        public string MappingHorizontalAccuracy { get; set; }
         public string MappingSourceInfo { get; set; }
         public DateTime? MappingSurveyDate { get; set; }
 
