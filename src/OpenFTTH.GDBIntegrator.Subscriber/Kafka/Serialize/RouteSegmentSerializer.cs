@@ -21,7 +21,7 @@ namespace OpenFTTH.GDBIntegrator.Subscriber.Kafka.Serialize
             dynamic routeSegmentMessage = JObject.Parse(messageBody);
             var payload = routeSegmentMessage.payload;
 
-            if (IsRouteSegmentDeleted(payload))
+            if (IsTombStoneMessage(payload))
                 return new ReceivedLogicalMessage(message.Headers, new RouteSegment(), message.Position);
 
             var routeSegment = CreateRouteSegmentOnPayload(payload);
@@ -29,7 +29,7 @@ namespace OpenFTTH.GDBIntegrator.Subscriber.Kafka.Serialize
             return new ReceivedLogicalMessage(message.Headers, routeSegment, message.Position);
         }
 
-        private bool IsRouteSegmentDeleted(dynamic payload)
+        private bool IsTombStoneMessage(dynamic payload)
         {
             JToken afterPayload = payload["after"];
             return afterPayload.Type == JTokenType.Null;
@@ -37,18 +37,16 @@ namespace OpenFTTH.GDBIntegrator.Subscriber.Kafka.Serialize
 
         private RouteSegment CreateRouteSegmentOnPayload(dynamic payload)
         {
-            payload = payload.after;
+            var payloadAfter = payload.after;
 
-            var routeSegment = new RouteSegment
+            return new RouteSegment
             {
-                Mrid = new Guid(payload.mrid.ToString()),
-                Coord = Convert.FromBase64String(payload.coord.wkb.ToString()),
-                Username = payload.user_name.ToString(),
-                WorkTaskMrid = payload.work_task_mrid.ToString() == string.Empty ? System.Guid.Empty : new Guid(payload.work_task_mrid),
-                ApplicationName = payload.application_name.ToString()
+                Mrid = new Guid(payloadAfter.mrid.ToString()),
+                Coord = Convert.FromBase64String(payloadAfter.coord.wkb.ToString()),
+                Username = payloadAfter.user_name.ToString(),
+                WorkTaskMrid = payloadAfter.work_task_mrid.ToString() == string.Empty ? System.Guid.Empty : new Guid(payloadAfter.work_task_mrid.ToString()),
+                ApplicationName = payloadAfter.application_name.ToString()
             };
-
-            return routeSegment;
         }
 
         public TransportMessage Serialize(LogicalMessage message)
