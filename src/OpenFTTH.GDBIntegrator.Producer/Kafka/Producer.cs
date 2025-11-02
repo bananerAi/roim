@@ -1,10 +1,9 @@
 using System;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
 using Topos.Config;
 using Topos.Producer;
-using Topos.Serialization;
-using System.Threading.Tasks;
 using OpenFTTH.GDBIntegrator.Config;
-using Microsoft.Extensions.Options;
 
 namespace OpenFTTH.GDBIntegrator.Producer.Kafka
 {
@@ -16,20 +15,26 @@ namespace OpenFTTH.GDBIntegrator.Producer.Kafka
         public Producer(IOptions<KafkaSetting> kafkaSetting)
         {
             _kafkaSetting = kafkaSetting.Value;
-
-            _producer = Configure.Producer(c => c.UseKafka(_kafkaSetting.Server))
-                .Serialization(s => s.UseNewtonsoftJson())
-                .Create();
         }
 
-        public Task Produce(string topicName, ToposMessage toposMessage)
+        public void Init()
         {
-            return default;
+            if (_producer is null)
+            {
+                _producer = Configure.Producer(c => c.UseKafka(_kafkaSetting.Server))
+                    .Serialization(s => s.UseNewtonsoftJson())
+                    .Create();
+            }
         }
 
-        public Task Produce(string topicName, ToposMessage toposMessage, string partitionKey)
+        public async Task Produce(string topicName, ToposMessage toposMessage)
         {
-            return default;
+            await _producer.Send(topicName, toposMessage);
+        }
+
+        public async Task Produce(string topicName, ToposMessage toposMessage, string partitionKey)
+        {
+            await _producer.Send(topicName, toposMessage, partitionKey);
         }
 
         public void Dispose()
